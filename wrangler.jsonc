@@ -1,0 +1,20 @@
+{
+ "$schema":"node_modules/wrangler/config-schema.json",
+ "name":"techademy-community",
+ "main":"worker.ts",
+ "compatibility_date":"2026-05-15",
+ "compatibility_flags":["nodejs_compat"],
+ "assets":{"directory":"./dist/client","binding":"ASSETS"},
+ "workers_dev": true,
+"vars": {
+  "SITE_URL": "https://techademy-community.mashokreddy353.workers.dev",
+  "SUPABASE_URL": "https://jhkzkdbsspvlifhtxgti.supabase.co",
+  "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_i0wrmM9sCkezXS_cDEpjQg_9k6DuFa7",
+  "R2_ACCOUNT_ID": "a62ca5b26ac24460fe44b56ed4e65cf5",
+  "R2_BUCKET_NAME": "techademy-community-uploads"
+},
+ "r2_buckets":[{"binding":"UPLOADS","bucket_name":"techademy-community-uploads"}],
+ "ratelimits":[{"name":"UPLOAD_LIMITER","namespace_id":"1001","simple":{"limit":10,"period":60}}],
+ "triggers":{"crons":["0 6 */3 * *"]},
+ "observability":{"enabled":true}
+}
