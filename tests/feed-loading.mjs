@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import ts from 'typescript';
-const source=readFileSync(new URL('../app/api/community/route.ts',import.meta.url),'utf8');
+const source=readFileSync(new URL('../lib/community-load.ts',import.meta.url),'utf8');
 const start=source.indexOf('  await Promise.all([');
 const block=source.slice(start,source.indexOf('\n }\n // Fetch authors',start));
 const waiting=[];

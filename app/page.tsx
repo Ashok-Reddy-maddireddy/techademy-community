@@ -1,11 +1,15 @@
 import Community from './community';
-import {serverClient} from '../lib/supabase/server';
+import {loadCommunity} from '../lib/community-load';
 import {settings} from '../lib/supabase/config';
 import {redirect} from 'next/navigation';
 export const dynamic='force-dynamic';
 export default async function Page(){
- const db=await serverClient();const {data:{user}}=await db.auth.getUser();
- if(!user)redirect('/login');
- const {url,key}=settings();
- return <Community config={{url,key}}/>;
+ const {url,key,site}=settings();
+ let initialData;
+ try{initialData=await loadCommunity(new URL('/api/community',site));}
+ catch(error){
+  if(error instanceof Error&&error.message==='UNAUTHENTICATED')redirect('/login');
+  throw error;
+ }
+ return <Community config={{url,key}} initialData={initialData}/>;
 }
