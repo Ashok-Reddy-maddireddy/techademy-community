@@ -6,7 +6,7 @@ export const dynamic='force-dynamic';
 export default async function Page(){
  const {url,key,site}=settings();
  let initialData;
- try{initialData=await loadCommunity(new URL('/api/community',site));}
+ try{initialData=await loadCommunity(new URL('/api/community?scope=feed',site));}
  catch(error){
   if(error instanceof Error&&error.message==='UNAUTHENTICATED')redirect('/login');
   throw error;

@@ -42,3 +42,24 @@ await new Promise(resolve=>setImmediate(resolve));
 find(tree,n=>n.type==='button'&&React.Children.toArray(n.props.children).includes('Community feed')).props.onClick();
 render();assert.equal(requests,2,'return to general feed refetches');
 console.log('PASS: server-rendered feed, pagination, single load, auth failures, no mount refetch, and space switching.');
+// Partial initial data hydrates in the background exactly once, with honest section states.
+await new Promise(resolve=>setImmediate(resolve));
+values=[];requests=0;
+let finish;
+const partial={...data,partial:true};
+const {default:PartialCommunity}=compile('../app/community.tsx',{...mocks,react:hooks},{setTimeout,clearTimeout,fetch:()=>{requests++;return new Promise(resolve=>{finish=resolve})}});
+function renderPartial(){index=0;effects=[];const tree=PartialCommunity({config,initialData:partial});for(const effect of effects)effect();return tree}
+tree=renderPartial();renderPartial();assert.equal(requests,1,'background hydration starts once');
+find(tree,n=>n.type==='button'&&React.Children.toArray(n.props.children).includes('Content library')).props.onClick();
+tree=renderPartial();
+assert(find(tree,n=>n.props?.role==='status'),'secondary section shows loading rather than empty results');
+finish({ok:false,status:500,json:async()=>({error:'Temporary failure'})});
+await new Promise(resolve=>setImmediate(resolve));
+tree=renderPartial();
+find(tree,n=>n.type==='button'&&n.props.children==='Retry').props.onClick();
+assert.equal(requests,2,'failed hydration can retry');
+finish({ok:true,status:200,json:async()=>({...data,records:[...data.records,{kind:'course',id:'c',title:'Loaded course'}]})});
+await new Promise(resolve=>setImmediate(resolve));
+tree=renderPartial();assert(!find(tree,n=>n.props?.role==='status'),'section opens when background data arrives');
+assert(find(tree,n=>n.type==='h2'&&n.props.children==='Loaded course'),'secondary data remains accessible');
+console.log('PASS: one background hydration, section loading, failure retry, and secondary content.');
