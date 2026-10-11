@@ -30,13 +30,19 @@ export async function GET(req:Request){
   const {data,error}=await q;if(error)throw error;
   const batch=(data||[]).slice(0,25);next[k]=(data||[]).length>25?encodeCursor(batch[24]):null;records.push(...batch.map(r=>fromDB(k,r)));
  }));
- const savedIds=records.filter(r=>r.kind==='bookmark').map(r=>r.post);
+ const loadedPostIds=new Set(records.filter(r=>r.kind==='post').map(r=>r.id));
+ const savedIds=[...new Set(records.filter(r=>r.kind==='bookmark').map(r=>r.post))].filter(id=>!loadedPostIds.has(id));
  if(savedIds.length){const {data,error}=await db.from('posts').select('*,comments(count),likes(count)').in('id',savedIds);if(error)throw error;const existing=new Set(records.filter(r=>r.kind==='post').map(r=>r.id));records.push(...(data||[]).filter(r=>!existing.has(r.id)).map(r=>fromDB('post',r)))}
  const posts=records.filter(r=>r.kind==='post').map(r=>r.id);
  if(posts.length){
-  const {data:ownLikes,error:likeError}=await db.from('likes').select('*').eq('owner',user.id).in('post_id',posts);if(likeError)throw likeError;records.push(...(ownLikes||[]).map(r=>fromDB('reaction',r)));
+  await Promise.all([
+   (async()=>{const {data,error}=await db.from('likes').select('*').eq('owner',user.id).in('post_id',posts);if(error)throw error;records.push(...(data||[]).map(r=>fromDB('reaction',r)))})(),
+   ...(['comment','reaction','bookmark'] as Kind[]).map(async k=>{
+    const {data,error}=await db.from(tableFor[k]).select('*').in('post_id',posts).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(251);
+    if(error)throw error;records.push(...(data||[]).slice(0,250).map(r=>fromDB(k,r)));if((data||[]).length>250)next[k]=encodeCursor(data![249]);
+   })
+  ]);
 
-  for(const k of ['comment','reaction','bookmark'] as Kind[]){const {data,error}=await db.from(tableFor[k]).select('*').in('post_id',posts).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(251);if(error)throw error;records.push(...(data||[]).slice(0,250).map(r=>fromDB(k,r)));if((data||[]).length>250)next[k]=encodeCursor(data![249])}
  }
  // Fetch authors missing from the paged directory without exposing emails.
  const authorIds=[...new Set(records.flatMap(r=>[r.owner,r.to]).filter(Boolean))].filter(id=>!records.some(r=>r.kind==='profile'&&r.id===id));
