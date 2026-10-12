@@ -15,4 +15,4 @@ export async function proxy(request:NextRequest){
  response.headers.set('Referrer-Policy','strict-origin-when-cross-origin');
  return response;
 }
-export const config={matcher:['/','/login','/auth/:path*','/api/:path*']};
+export const config={matcher:['/','/certificates','/login','/auth/:path*','/api/:path*']};

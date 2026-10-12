@@ -1,0 +1,2 @@
+// The frame cannot execute scripts, submit forms, navigate the top page, or load remote assets.
+export function certificateDocument(html:string){return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src 'none'; base-uri 'none'; form-action 'none'"><style>html,body{margin:0;padding:0;width:1123px;height:794px;background:white}*{box-sizing:border-box}img{max-width:100%}@page{size:A4 landscape;margin:0}</style></head><body>${html}</body></html>`}
