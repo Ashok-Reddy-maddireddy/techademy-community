@@ -5,5 +5,5 @@ export const dynamic='force-dynamic';
 export default async function Page(){
  let profile;
  try{({profile}=await authenticated())}catch(e){if(e instanceof Error&&e.message==='UNAUTHENTICATED')redirect('/login');throw e}
- return <Certificates admin={profile.role==='admin'}/>;
+ return <Certificates admin={profile.role==='admin'} memberName={profile.name} role={profile.role}/>;
 }

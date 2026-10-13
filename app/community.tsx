@@ -24,6 +24,7 @@ export default function Community({config,initialData}:{config:{url:string,key:s
  const hydrated=useRef(false);
  useEffect(()=>{if(!initialData.partial||hydrated.current)return;hydrated.current=true;void refreshRef.current()},[]);
  // The server supplies the first feed. Fetch again after changing space.
+ useEffect(()=>{if(typeof window==='undefined')return;const target=new URLSearchParams(window.location.search).get('page');if(target&&['Home','Courses','Events','Members','Leaderboard','Bookmarks','Messages','Notifications','Profile'].includes(target))P(target)},[]);
  const loadedSpace=useRef('');
  useEffect(()=>{if(loadedSpace.current===space)return;loadedSpace.current=space;void load()},[space]);
  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const channel=realtime.channel('community-updates');
